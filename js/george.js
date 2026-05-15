@@ -14,11 +14,11 @@ const killOverlay = document.getElementById("killOverlay");
 const bgm = document.getElementById("bgm");
 const musicBtn = document.getElementById("musicBtn");
 const PORTRAITS = {
-  talk1: "assets/images/george/talk-1.PNG",
-  talk2: "assets/images/george/talk-2.PNG",
-  talk3: "assets/images/george/talk-3.PNG",
-  win: "assets/images/george/win.PNG",
-  kill: "assets/images/george/kill.PNG",
+  talk1: "assets/images/george/talk-1.png",
+  talk2: "assets/images/george/talk-2.png",
+  talk3: "assets/images/george/talk-3.png",
+  win: "assets/images/george/win.png",
+  kill: "assets/images/george/kill.png",
 };
 function preloadPortraits() {
   Object.values(PORTRAITS).forEach((src) => {
