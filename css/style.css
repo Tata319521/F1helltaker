@@ -1,0 +1,571 @@
+:root {
+  --black: #050617;
+  --deep-black: #040414;
+  --red-bg: #7f2630;
+  --red-dark: #5a1823;
+  --red-text: #ff5a4e;
+  --white: #f6f4f2;
+  --muted: #d7d1cd;
+  --choice-bg: rgba(255, 255, 255, 0.08);
+  --choice-border: rgba(255, 255, 255, 0.16);
+  --gold: #fff7d6;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --font-main: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  font-family: var(--font-main);
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+button {
+  font: inherit;
+}
+
+.game-shell {
+  position: relative;
+  width: min(100vw, 980px);
+  height: 100dvh;
+  background: var(--black);
+  overflow: hidden;
+  color: var(--white);
+}
+
+.top-band,
+.bottom-band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: #020315;
+  z-index: 0;
+}
+
+.top-band {
+  top: 0;
+  height: 11.5dvh;
+}
+
+.bottom-band {
+  bottom: 0;
+  height: 25dvh;
+}
+
+.card-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+/* ===== 中间红色画面区 ===== */
+.visual-panel {
+  position: relative;
+  min-height: 0;
+  margin-top: 11.5dvh;
+  background: var(--red-bg);
+  overflow: hidden;
+}
+
+.visual-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #8c2834 0%, #7a2330 45%, #69202c 100%);
+}
+
+.visual-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(0,0,0,0.18), transparent 30%),
+    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.05) 60%, rgba(0,0,0,0.18) 100%);
+}
+
+.visual-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background:
+    polygon(0 0);
+  pointer-events: none;
+}
+
+/* 两侧抽象地狱石柱 */
+.pillar {
+  position: absolute;
+  bottom: 0;
+  width: 120px;
+  background: linear-gradient(180deg, #4f1b28 0%, #341022 100%);
+  border: 3px solid rgba(20, 3, 12, 0.45);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.03);
+  clip-path: polygon(20% 0%, 80% 7%, 88% 30%, 100% 36%, 88% 42%, 90% 100%, 12% 100%, 10% 65%, 0% 55%, 12% 46%, 8% 20%);
+  opacity: 0.8;
+}
+
+.pillar-left {
+  left: 7%;
+  height: 52%;
+  transform: scale(0.95) rotate(1deg);
+}
+
+.pillar-right {
+  right: 6%;
+  height: 50%;
+  transform: scale(0.9) rotate(-1deg);
+}
+
+.game-shell[data-scene="pit"] .visual-bg {
+  background:
+    linear-gradient(180deg, #842830 0%, #6c202c 35%, #4b151f 100%);
+}
+
+.game-shell[data-scene="pit"] .visual-bg::before {
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.05) 0 6%, transparent 6% 94%, rgba(255,255,255,0.05) 94% 100%),
+    radial-gradient(circle at 50% 8%, rgba(255, 195, 120, 0.14), transparent 26%);
+}
+
+.game-shell[data-scene="podium"] .visual-bg {
+  background:
+    linear-gradient(180deg, #8a2832 0%, #742330 45%, #561823 100%);
+}
+
+.game-shell[data-scene="podium"] .visual-bg::before {
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255,255,220,0.18), transparent 20%),
+    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 55%, rgba(0,0,0,0.22) 100%);
+}
+
+/* ===== 立绘 ===== */
+.portrait-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 1rem 1rem 0;
+}
+
+.portrait-image {
+  max-width: min(82%, 520px);
+  max-height: 94%;
+  object-fit: contain;
+  display: none;
+  filter: drop-shadow(0 18px 28px rgba(0,0,0,0.35));
+  transform-origin: center bottom;
+}
+
+.portrait-image.show {
+  display: block;
+  animation: portraitIn 0.28s ease;
+}
+
+.portrait-placeholder {
+  width: min(70%, 360px);
+  aspect-ratio: 3 / 4;
+  border: 3px dashed rgba(255,255,255,0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0,0,0,0.08);
+  color: rgba(255,255,255,0.8);
+  text-align: center;
+  padding: 16px;
+}
+
+.portrait-placeholder small {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.scene-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  background: rgba(0,0,0,0.34);
+  border: 1px solid rgba(255,255,255,0.14);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: #f0dfd8;
+}
+
+/* ===== 底部黑底文字区 ===== */
+.text-panel {
+  position: relative;
+  background: #020315;
+  min-height: 25dvh;
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: center;
+  z-index: 2;
+}
+
+.name-line {
+  color: var(--red-text);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+
+.dialogue-line {
+  min-height: 56px;
+  color: var(--white);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  line-height: 1.5;
+  white-space: pre-line;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.28);
+}
+
+.choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.choice-btn {
+  width: 100%;
+  border: 1px solid var(--choice-border);
+  background: var(--choice-bg);
+  color: var(--white);
+  padding: 12px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.choice-btn:hover,
+.choice-btn:focus-visible {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.28);
+  outline: none;
+}
+
+.choice-btn:disabled {
+  opacity: 0.58;
+  pointer-events: none;
+}
+
+.ending-word {
+  margin-top: 12px;
+  min-height: 72px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  line-height: 1;
+  letter-spacing: 0.18em;
+  color: #fffdf8;
+  text-shadow:
+    0 0 10px rgba(255,255,255,0.7),
+    0 0 18px rgba(255,255,255,0.28);
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  user-select: none;
+}
+
+.ending-word.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.game-shell[data-state="bad"] .ending-word {
+  color: #ffe7e7;
+  text-shadow:
+    0 0 10px rgba(255,120,120,0.58),
+    0 0 20px rgba(255,40,40,0.26);
+}
+
+.bottom-controls {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.restart-btn {
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.08);
+  color: var(--white);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.restart-btn:hover {
+  background: rgba(255,255,255,0.12);
+}
+
+/* ===== kill 动画 ===== */
+.kill-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.kill-overlay.active {
+  opacity: 1;
+}
+
+.kill-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.7), rgba(255,0,0,0.18) 30%, rgba(0,0,0,0.5) 72%);
+  opacity: 0;
+}
+
+.kill-overlay.active .kill-flash {
+  animation: killFlash 0.75s ease;
+}
+
+.kill-slash {
+  position: absolute;
+  top: 46%;
+  left: -12%;
+  width: 124%;
+  height: 9px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.95), rgba(255,45,45,0.85), transparent);
+  transform: rotate(-14deg) scaleX(0.12);
+  box-shadow: 0 0 16px rgba(255,0,0,0.5);
+}
+
+.kill-overlay.active .kill-slash {
+  animation: slashSweep 0.52s ease forwards;
+}
+
+.kill-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255,245,245,0.95);
+  font-size: clamp(2rem, 8vw, 4.8rem);
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-shadow: 0 0 18px rgba(255,0,0,0.5);
+  opacity: 0;
+}
+
+.kill-overlay.active .kill-text {
+  animation: killTextIn 0.85s ease forwards;
+}
+
+.game-shell[data-state="bad"] .portrait-wrap {
+  animation: shake 0.42s linear 1;
+}
+
+.game-shell[data-state="bad"] .portrait-image.show,
+.game-shell[data-state="bad"] .portrait-placeholder {
+  animation: killDrop 0.85s ease forwards;
+}
+
+/* ===== 动画 ===== */
+@keyframes portraitIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes killFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes slashSweep {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scaleX(0.1);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-14deg) scaleX(1);
+  }
+}
+
+@keyframes killTextIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.96;
+    transform: scale(1);
+  }
+}
+
+@keyframes killDrop {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+    filter: saturate(1);
+  }
+  100% {
+    opacity: 0.12;
+    transform: translateY(52px) rotate(-9deg) scale(0.94);
+    filter: saturate(0.1);
+  }
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  30% { transform: translateX(7px); }
+  45% { transform: translateX(-7px); }
+  60% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+
+/* ===== 手机兼容 ===== */
+@media (max-width: 700px) {
+  .top-band {
+    height: 9.5dvh;
+  }
+
+  .visual-panel {
+    margin-top: 9.5dvh;
+  }
+
+  .bottom-band,
+  .text-panel {
+    min-height: 31dvh;
+  }
+
+  .portrait-image {
+    max-width: 92%;
+    max-height: 92%;
+  }
+
+  .name-line {
+    font-size: 1rem;
+  }
+
+  .dialogue-line {
+    font-size: 0.96rem;
+    min-height: 48px;
+  }
+
+  .choice-btn {
+    font-size: 0.94rem;
+    padding: 11px 12px;
+  }
+
+  .ending-word {
+    min-height: 56px;
+    font-size: clamp(2rem, 9vw, 3.6rem);
+  }
+}
+
+
+
+/* ===== Helltaker 背景图 ===== */
+.visual-panel {
+  background: #000;
+}
+
+/* 所有场景统一使用同一张背景图 */
+.game-shell[data-scene="trackside"] .visual-bg,
+.game-shell[data-scene="pit"] .visual-bg,
+.game-shell[data-scene="podium"] .visual-bg {
+  background: #000 url("../assets/images/background.jpg") top center / 100% auto no-repeat;
+}
+
+/* 保留一点暗色遮罩，让立绘和文字更清楚 */
+.visual-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.05) 0%,
+      rgba(0, 0, 0, 0.08) 55%,
+      rgba(0, 0, 0, 0.65) 100%
+    );
+  pointer-events: none;
+}
+
+/* 不要原来的额外纹理 */
+.visual-bg::after {
+  display: none;
+}
+
+/* 原来代码画了两根抽象石柱；现在背景图本身有石柱，所以隐藏 */
+.pillar {
+  display: none;
+}
+
+/* ===== 左下角搞笑 GIF ===== */
+.funny-gif {
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  width: clamp(70px, 12vw, 130px);
+  height: auto;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+}
+
+/* 底部按钮横向排开 */
+.bottom-controls {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.music-btn.music-on {
+  background: rgba(255, 90, 78, 0.18);
+  border-color: rgba(255, 90, 78, 0.45);
+}
+
+/* 手机上 GIF 小一点，避免挡住立绘 */
+@media (max-width: 700px) {
+  .funny-gif {
+    width: clamp(70px, 22vw, 120px);
+    left: 8px;
+  }
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>George Russell Route</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="game-shell" id="app" data-scene="trackside" data-state="normal">
+    <div class="top-band"></div>
+
+    <main class="card-frame">
+      <section class="visual-panel">
+        <div class="visual-bg">
+          <div class="pillar pillar-left"></div>
+          <div class="pillar pillar-right"></div>
+        </div>
+
+        <div class="portrait-wrap" id="portraitWrap">
+          <img id="portraitImage" class="portrait-image" alt="George Russell portrait" />
+          <div id="portraitPlaceholder" class="portrait-placeholder">
+            <span>预留立绘</span>
+            <small id="placeholderText">george / talk-1</small>
+          </div>
+        </div>
+
+        <div class="scene-chip" id="sceneChip">赛道边</div>
+        <img
+          id="funnyGif"
+          class="funny-gif"
+          src="assets/images/helltaker-funny.gif"
+          alt="funny demon"
+        />
+      </section>
+
+      <section class="text-panel">
+        <div class="name-line" id="nameLine">• 乔治·拉塞尔，秩序恶魔 •</div>
+        <div class="dialogue-line" id="dialogueText">
+          欢迎来到 George Russell Route.
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="ending-word" id="endingWord"></div>
+
+        <div class="bottom-controls">
+          <button id="restartBtn" class="restart-btn" type="button">重新开始</button>
+          <button id="musicBtn" class="restart-btn music-btn" type="button">音乐：关</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="bottom-band"></div>
+
+    <!-- Kill 动画层 -->
+    <div class="kill-overlay" id="killOverlay" aria-hidden="true">
+      <div class="kill-flash"></div>
+      <div class="kill-slash"></div>
+      <div class="kill-text">KILLED</div>
+    </div>
+  </div>
+  <audio id="bgm" src="assets/audio/hellsong.m4a" loop preload="auto"></audio>
+  <script src="js/george.js"></script>
+</body>
+</html>
