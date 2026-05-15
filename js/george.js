@@ -20,7 +20,12 @@ const PORTRAITS = {
   win: "assets/images/george/win.PNG",
   kill: "assets/images/george/kill.PNG",
 };
-
+function preloadPortraits() {
+  Object.values(PORTRAITS).forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+}
 const SCENE_LABELS = {
   trackside: "赛道边",
   pit: "维修站",
@@ -330,5 +335,5 @@ document.addEventListener(
   },
   { once: true }
 );
-
+preloadPortraits();
 initGame();
